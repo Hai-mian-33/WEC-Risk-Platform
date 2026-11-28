@@ -103,9 +103,9 @@ It reads results from a SWAT2012 project you have **already built and run**. In 
     such a year auto-selects the "Dynamic standard" layer. Once you obtain that year's point source, enter it on
     the left and "Apply and recompute" to get its actual capacity and risk.
 - **Transmission hotspots** are drawn on every layer as a **red dashed border** (legend at bottom-right).
-- **Bilingual + global base maps**: the top-right layer control switches among multiple **global** base maps —
-  OpenStreetMap (local-language/Chinese labels), CartoDB Voyager/Positron (English/Latin labels), and Esri
-  Satellite (global). The default base map follows the UI language (zh→OSM, en→CartoDB Voyager), easing international use.
+- **Bilingual + global base maps**: the map defaults to OpenStreetMap (local labels) in both languages.
+  Switch to Esri Satellite using the layer control. For the optional CARTO Voyager/Positron layers, set your
+  [CARTO Basemaps API key](https://carto.com/basemaps/apikey) as `WEC_CARTO_API_KEY` before launching the app.
 
 ---
 
@@ -283,10 +283,11 @@ metadata is in [`CITATION.cff`](CITATION.cff) (GitHub shows a "Cite this reposit
 
 - **Code:** released under the **MIT License** (see `LICENSE`). Its copyright terms permit use,
   modification, distribution, sublicensing and sale of copies, subject to the license notice.
-- **Pending application:** a Chinese invention patent application related to CRS-ACM (Application
-  No. 202610879952.8) was filed by Tsinghua University on 17 June 2026. The application is pending
-  and is not a granted patent. The MIT text does not provide an express patent license. This notice
-  does not decide whether a particular use would practice any eventual claim; seek legal advice if relevant.
+- **Patent application in substantive examination:** Tsinghua University filed a Chinese invention
+  patent application related to CRS-ACM (Application No. 202610879952.8) on 17 June 2026.
+  The application has entered substantive examination and remains pending. The MIT text does not
+  provide an express patent license. This notice does not decide whether a particular use would
+  practice any eventual claim; seek legal advice if relevant.
 - **Binary redistribution:** the bundled `.exe` includes **PyQt5 (GPL)**. Distributing the source
   under MIT is unaffected, but redistributing the built binary must comply with PyQt5's GPL terms
   (or use a commercial Qt license).

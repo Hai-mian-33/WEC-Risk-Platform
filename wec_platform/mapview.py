@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import os
 from typing import Dict
+from urllib.parse import quote
 
 import numpy as np
 import pandas as pd
@@ -113,27 +114,39 @@ def layer_label_from(layer: dict) -> str:
 
 
 def _add_base_tiles(fmap):
-    """加入多套全球底图，中英双语：OSM(本地语言/中文) 与 CartoDB(英文/拉丁) 等，可在图层控件切换。
-    默认底图随当前语言选择（英文→CartoDB Voyager；中文→OSM）。"""
+    """Add a keyless default and offer CARTO only when a key is configured."""
     import folium
-    osm = folium.TileLayer("OpenStreetMap", name=tr("OpenStreetMap（本地语言/中文）", "OpenStreetMap (local)"),
-                           max_zoom=19)
-    voyager = folium.TileLayer(
-        tiles="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-        attr="© OpenStreetMap contributors © CARTO", subdomains="abcd", max_zoom=20,
-        name=tr("CartoDB Voyager（英文/全球）", "CartoDB Voyager (English/global)"))
-    positron = folium.TileLayer(
-        tiles="https://{s}.basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png",
-        attr="© OpenStreetMap contributors © CARTO", subdomains="abcd", max_zoom=20,
-        name=tr("CartoDB Positron（英文/浅色）", "CartoDB Positron (English/light)"))
-    esri = folium.TileLayer(
+
+    folium.TileLayer(
+        tiles="https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        attr='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        name=tr("OpenStreetMap（本地语言/中文）", "OpenStreetMap (local)"),
+        max_zoom=19,
+        show=True,
+    ).add_to(fmap)
+    folium.TileLayer(
         tiles="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-        attr="Tiles © Esri — World Imagery", name=tr("Esri 卫星影像（全球）", "Esri Satellite (global)"),
-        max_zoom=19)
-    # folium 中「最后加入」的底图初始显示为默认。英文默认用干净的 CartoDB Voyager；中文默认 OSM。
-    order = [esri, positron, osm, voyager] if i18n.is_en() else [esri, positron, voyager, osm]
-    for t in order:
-        t.add_to(fmap)
+        attr="Tiles © Esri — World Imagery",
+        name=tr("Esri 卫星影像（全球）", "Esri Satellite (global)"),
+        max_zoom=19,
+        show=False,
+    ).add_to(fmap)
+
+    carto_key = os.environ.get("WEC_CARTO_API_KEY", "").strip()
+    if carto_key:
+        for style, name in (
+            ("voyager", tr("CartoDB Voyager（英文/全球）", "CartoDB Voyager (English/global)")),
+            ("light_all", tr("CartoDB Positron（英文/浅色）", "CartoDB Positron (English/light)")),
+        ):
+            folium.TileLayer(
+                tiles=f"https://basemaps.cartocdn.com/rastertiles/{style}/{{z}}/{{x}}/{{y}}{{r}}.png"
+                      f"?key={quote(carto_key, safe='')}",
+                attr='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> '
+                     'contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+                name=name,
+                max_zoom=20,
+                show=False,
+            ).add_to(fmap)
 
 
 def build_map_html(project, gdf, rivers, topology, layer_key: str,
@@ -153,7 +166,8 @@ def build_map_html(project, gdf, rivers, topology, layer_key: str,
     b = geo.bounds(gdf)
     center = [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2]
     fmap = folium.Map(location=center, zoom_start=10, tiles=None, control_scale=True,
-                      min_zoom=2, max_zoom=18, world_copy_jump=True)
+                      min_zoom=2, max_zoom=18, zoom_snap=0.25, zoom_delta=0.25,
+                      wheel_px_per_zoom_level=180, world_copy_jump=True)
     _add_base_tiles(fmap)              # 全球底图，中英双语可切换
     fmap.fit_bounds(b)
 
