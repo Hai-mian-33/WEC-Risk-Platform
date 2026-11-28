@@ -35,8 +35,8 @@ environmental capacity → two-class risk (local **LP** / upstream-transport **T
   Risk-2 (upstream transport) `TR = upstream inflow / W_actual`. 两类互不重叠的风险指数。
 - **Interactive Leaflet map** — click a subbasin → dynamic standard, base/actual capacity, both
   risk classes; switchable thematic layers; **prominent transmission hotspots**; topology flow arrows.
-- **Bilingual UI + global base maps** — OpenStreetMap (local), CartoDB Voyager/Positron (English),
-  Esri Satellite; live language switch (中文 ⇄ English).
+- **Bilingual UI + global base maps** — OpenStreetMap by default, with Esri Satellite available.
+  Set `WEC_CARTO_API_KEY` before launch to enable the optional CARTO Voyager/Positron layers.
 - **Per-year analysis** with user-selectable **spin-up years (NYSKIP)**; actual capacity & risk are
   produced **only for years that have point-source data**.
 - **Multi-watershed workflow** — auto-detects common SWAT2012 layouts; transfer still requires
@@ -165,11 +165,11 @@ If you use this software, please cite **both** the software and the paper. Citat
 ## ⚖️ License & Patent / 许可证与专利
 
 - **Software code: [MIT License](LICENSE).** Free to use, modify and redistribute with attribution.
-- **Pending application:** a Chinese invention patent application related to CRS-ACM
-  (Application No. 202610879952.8) was filed by Tsinghua University on 17 June 2026. It is pending
-  and is not a granted patent. The MIT License permits use, modification, distribution,
-  sublicensing, and sale of copies of the software under its copyright terms; its text does not
-  provide an express patent license. See [`NOTICE`](NOTICE). This repository does not determine
+- **Patent application in substantive examination:** Tsinghua University filed a Chinese invention
+  patent application related to CRS-ACM (Application No. 202610879952.8) on 17 June 2026.
+  The application has entered substantive examination and remains pending. The MIT License permits
+  use, modification, distribution, sublicensing, and sale of copies of the software under its
+  copyright terms; its text does not provide an express patent license. See [`NOTICE`](NOTICE). This repository does not determine
   whether a particular implementation practices any eventual patent claim; obtain legal advice if
   that question matters to your use.
 - **Binary redistribution note:** the bundled `.exe` includes **PyQt5 (GPL)**. Distributing the

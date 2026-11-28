@@ -21,6 +21,7 @@ from PyQt5.QtWidgets import (
 from .. import pipeline, i18n
 from ..i18n import tr
 from ..config import RISK_CLASS_COLORS, BUILTIN_POLLUTANTS
+from .. import __version__
 from ..mapview import LAYER_DEFS, layer_label, build_map_html
 from ..project import Project, FactorSpec
 from .charts import DetailMiniChart
@@ -744,6 +745,7 @@ class MapInteractPanel(QWidget):
         self.lbl_year = QLabel(tr("年份", "Year"))
         ctrl.addWidget(self.lbl_year)
         self.year_combo = QComboBox()
+        self.year_combo.setSizeAdjustPolicy(QComboBox.AdjustToContents)
         self.year_combo.currentIndexChanged.connect(self._on_year)
         ctrl.addWidget(self.year_combo)
         self.btn_export = QPushButton(tr("导出当前结果 CSV", "Export current CSV"))
@@ -753,6 +755,9 @@ class MapInteractPanel(QWidget):
         cv.addLayout(ctrl)
 
         self.view = QWebEngineView()
+        self.view.page().profile().setHttpUserAgent(
+            f"WEC-Risk-Platform/{__version__} (+https://github.com/Hai-mian-33/WEC-Risk-Platform)"
+        )
         self.bridge = MapBridge()
         self.channel = QWebChannel()
         self.channel.registerObject("pyBridge", self.bridge)
@@ -783,8 +788,19 @@ class MapInteractPanel(QWidget):
         i = list(LAYER_DEFS).index(cur) if cur in LAYER_DEFS else len(LAYER_DEFS) - 1
         self.layer_combo.setCurrentIndex(i)
         self.layer_combo.blockSignals(False)
+        if self.state.project:
+            ps_years = set(self.state.project.point_source_years)
+            for index in range(self.year_combo.count()):
+                year = self.year_combo.itemData(index)
+                self.year_combo.setItemText(index, self._year_label(year, year in ps_years))
         self.detail.show_row(None)
         self.refresh_map()
+
+    @staticmethod
+    def _year_label(year, has_point_source):
+        tag = (tr("✓含点源", "✓ Point-source data") if has_point_source else
+               tr("·仅标准/容量", "· Standard and capacity only"))
+        return f"{year} {tag}"
 
     def _rebuild_pointsource_table(self):
         proj = self.state.project
@@ -803,8 +819,7 @@ class MapInteractPanel(QWidget):
         self.year_combo.blockSignals(True)
         self.year_combo.clear()
         for y in years:
-            tag = tr(" ✓含点源", " ✓point src") if y in ps else tr(" ·仅标准/容量", " ·std/cap only")
-            self.year_combo.addItem(f"{y}{tag}", y)
+            self.year_combo.addItem(self._year_label(y, y in ps), y)
         # 默认选含点源的最新年份（若有），否则最后一年
         default_year = (proj.point_source_years or years)[-1] if years else None
         if default_year in years:
